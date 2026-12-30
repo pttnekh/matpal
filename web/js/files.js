@@ -57,8 +57,8 @@
     return new Date(year, month - 1, day, time >> 11, (time >> 5) & 63, (time & 31) * 2).getTime()
   }
 
-  // 내보내기 ZIP의 시각에는 시간대가 없고, 실제 파일을 확인하니 미국 서부 시각이었다. 압축을 풀거나 다시 묶어도 숫자는 그대로 남는다.
-  // 기기의 현지 시각으로 읽은 값을 서부 시각으로 바꿔 읽는다. 미래가 되면 서부 시각이 아니라는 뜻이므로 원래 값을 쓴다.
+  // 내보내기 ZIP의 시각에는 시간대가 없고, 실제 파일을 확인하니 미국 서부 시각이었다. 맥에서 압축을 풀어도 숫자는 그대로 남는다.
+  // 기기의 현지 시각으로 읽은 값을 서부 시각으로 바꿔 읽는다.
   const pacificClock = new Intl.DateTimeFormat('en-US', {timeZone:'America/Los_Angeles', hourCycle:'h23',
     year:'numeric', month:'numeric', day:'numeric', hour:'numeric', minute:'numeric', second:'numeric'})
   function pacificOffset(time) {
@@ -70,8 +70,7 @@
     const seen = new Date(local)
     const wall = Date.UTC(seen.getFullYear(), seen.getMonth(), seen.getDate(), seen.getHours(), seen.getMinutes(), seen.getSeconds())
     // 서머타임이 바뀌는 날에도 맞도록, 어림한 시각에서 시차를 한 번 더 구한다.
-    const pacific = wall - pacificOffset(wall - pacificOffset(wall))
-    return pacific <= Date.now() ? pacific : local
+    return wall - pacificOffset(wall - pacificOffset(wall))
   }
 
   async function directory(archive) {

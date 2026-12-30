@@ -53,14 +53,6 @@ test('reads export times as US Pacific time whatever the time zone of the device
   }
 })
 
-test('keeps the device time when reading it as Pacific time would be in the future', async () => {
-  await inZone('Asia/Seoul', async () => {
-    const recentTime = Date.now() - 60 * 60 * 1000
-    const parts = await readFiles([json('followers_1.json', [], recentTime), json('following.json', [], recentTime)])
-    assert.equal(combine(parts).exportedAt, recentTime)
-  })
-})
-
 test('a re-zipped file with a wrong old date falls back to the latest follow date', async () => {
   // 다시 압축한 파일은 날짜가 1980년처럼 틀어질 수 있다. 그래도 모든 팔로워가 "최근"으로 보이면 안 된다.
   const wrong = new Date(1980, 0, 1).getTime()
