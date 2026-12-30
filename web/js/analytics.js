@@ -9,9 +9,17 @@
   const panel = byId('analytics-choice')
   const settings = byId('analytics-settings')
   const key = 'matpal.analytics.' + id
-  const allowed = new Set(['guide_open','analysis_complete','analysis_error'])
+  const allowed = new Set(['guide_open','demo_open','analysis_complete','analysis_error','report_open','report_save'])
   let enabled = false
   let loaded = false
+
+  // 어느 사이트에서 왔는지만 남긴다. 이전 페이지의 경로와 검색어는 버리고, 웹 주소가 아니거나 이 사이트면 보내지 않는다.
+  function cameFrom() {
+    try {
+      const {protocol, origin} = new URL(document.referrer)
+      return /^https?:$/.test(protocol) && origin !== location.origin ? origin + '/' : ''
+    } catch { return '' }
+  }
 
   function gtag() { window.dataLayer.push(arguments) }
   function start() {
@@ -21,10 +29,10 @@
       ad_user_data:'denied', ad_personalization:'denied'
     })
     gtag('js',new Date())
-    // 검색어, 주소의 쿼리·해시, 이전 페이지 URL은 측정에 넣지 않는다.
+    // 검색어와 주소의 쿼리·해시는 측정에 넣지 않는다. 이전 페이지는 도메인만 보낸다.
     gtag('config',id,{
       send_page_view:false, page_location:new URL('.',location.href).href,
-      page_title:'맞팔 리포트', page_referrer:'',
+      page_title:'맞팔 리포트', page_referrer:cameFrom(),
       allow_google_signals:false, allow_ad_personalization_signals:false
     })
     gtag('event','page_view')

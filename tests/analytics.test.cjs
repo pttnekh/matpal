@@ -10,11 +10,12 @@ const script = read('web/js/analytics.js')
 const id = 'G-TEST123456'
 
 // No real network requests or identifiers. Capture commands before gtag.js would consume them.
-function visit({measurement = id, url = 'https://demo.example/matpal/?q=private#private', choice} = {}) {
+function visit({measurement = id, url = 'https://demo.example/matpal/?q=private#private', choice, referrer = ''} = {}) {
   const scripts = [], elements = {}, listeners = {}
   const html = configure(page,measurement)
   const get = name => elements[name] ??= {hidden:html.includes('id="' + name + '" hidden'), focus(){}}
   const document = {
+    referrer,
     querySelector(selector) {
       assert.equal(selector,'meta[name="ga4-measurement-id"]')
       return {content:html.match(/name="ga4-measurement-id" content="([^"]*)"/)[1]}
@@ -80,6 +81,19 @@ test('only opt-in loads the tag, with a clean page URL, fixed events and no adve
   get('analytics-allow').onclick()
   assert.equal(scripts.length,1)
   assert.equal(events().length,4)
+})
+
+test('sends only the domain of the referring site and nothing for this site or app links',()=>{
+  const sent=referrer=>visit({choice:'yes',referrer}).window.dataLayer.find(cmd=>cmd[0]==='config')[2].page_referrer
+  assert.equal(sent('https://l.instagram.com/some_user/?u=private#x'),'https://l.instagram.com/')
+  for (const referrer of ['','https://demo.example/matpal/other','android-app://com.example.app/','not a url']) {
+    assert.equal(sent(referrer),'')
+  }
+})
+
+test('the consent notice names what is collected and why',()=>{
+  const notice=page.slice(page.indexOf('id="analytics-choice"'),page.indexOf('id="analytics-deny"'))
+  for (const word of [/Google 애널리틱스/,/쿠키/,/들어온 사이트/,/버튼 이용/,/개선/,/아이디는 보내지 않아요/]) assert.match(notice,word)
 })
 
 test('declining and withdrawing across tabs prevents additional events',()=>{

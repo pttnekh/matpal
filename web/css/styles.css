@@ -49,6 +49,9 @@ main { width:100%; max-width:924px; margin:0 auto; padding:clamp(28px,7vh,80px) 
 }
 #analytics-title { font-size:1rem; color:var(--ink) }
 #analytics-choice p { margin-top:5px; color:var(--text) }
+#analytics-choice summary { width:fit-content; padding:7px 0; cursor:pointer; font-weight:600; color:var(--accent) }
+#analytics-choice summary:focus-visible { border-radius:6px }
+#analytics-choice details[open] { padding-bottom:10px }
 #analytics-choice a { color:var(--accent); text-decoration:underline; text-underline-offset:3px }
 .analytics-actions { display:flex; gap:8px }
 .analytics-actions button { flex:1; min-height:44px; white-space:nowrap }
@@ -251,7 +254,8 @@ ol b { color:var(--ink); font-weight:600 }
 @media (max-width:640px) {
   .site-footer { padding-top:16px; font-size:.78rem }
   #analytics-choice { display:block; font-size:.84rem; padding:15px }
-  .analytics-actions { margin-top:12px }
+  #analytics-choice summary { min-height:44px; padding:10px 0 }
+  .analytics-actions { margin-top:4px }
   .bar { height:64px; padding:0 16px }
   .brand { font-size:1.18rem; gap:5px }
   .brand img { width:29px }
