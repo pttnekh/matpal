@@ -57,6 +57,22 @@
     return new Date(year, month - 1, day, time >> 11, (time >> 5) & 63, (time & 31) * 2).getTime()
   }
 
+  // 내보내기 ZIP의 시각에는 시간대가 없고, 실제 파일을 확인하니 미국 서부 시각이었다. 맥에서 압축을 풀어도 숫자는 그대로 남는다.
+  // 기기의 현지 시각으로 읽은 값을 서부 시각으로 바꿔 읽는다.
+  const pacificClock = new Intl.DateTimeFormat('en-US', {timeZone:'America/Los_Angeles', hourCycle:'h23',
+    year:'numeric', month:'numeric', day:'numeric', hour:'numeric', minute:'numeric', second:'numeric'})
+  function pacificOffset(time) {
+    const part = Object.fromEntries(pacificClock.formatToParts(time).map(({type, value}) => [type, Number(value)]))
+    return Date.UTC(part.year, part.month - 1, part.day, part.hour, part.minute, part.second) - time
+  }
+  function exportTime(local) {
+    if (local == null) return null
+    const seen = new Date(local)
+    const wall = Date.UTC(seen.getFullYear(), seen.getMonth(), seen.getDate(), seen.getHours(), seen.getMinutes(), seen.getSeconds())
+    // 서머타임이 바뀌는 날에도 맞도록, 어림한 시각에서 시차를 한 번 더 구한다.
+    return wall - pacificOffset(wall - pacificOffset(wall))
+  }
+
   async function directory(archive) {
     // ZIP 끝 레코드(22바이트) 앞뒤를 찾기 위해 최대 주석 길이(65,535바이트)까지 읽는다.
     const tailSize = Math.min(22 + 65535, archive.size)
@@ -85,7 +101,7 @@
         const entry = {method:dir.getUint16(pos + 10,true), crc:dir.getUint32(pos + 16,true),
           packed:dir.getUint32(pos + 20,true), size:dir.getUint32(pos + 24,true),
           offset:dir.getUint32(pos + 42,true)}
-        const created = dosTime(dir.getUint16(pos + 14, true), dir.getUint16(pos + 12, true))
+        const created = exportTime(dosTime(dir.getUint16(pos + 14, true), dir.getUint16(pos + 12, true)))
         files.push({...info, size:entry.size, created, read:() => inflate(archive,entry)})
       }
       pos = next
@@ -98,7 +114,7 @@
     for (const file of files) {
       const info = describeList(file.name)
       // 압축을 푼 파일에도 ZIP에 기록된 시각이 남는다.
-      if (info) sources.push({...info, size:file.size, created:file.lastModified, read:() => file.text()})
+      if (info) sources.push({...info, size:file.size, created:exportTime(file.lastModified), read:() => file.text()})
     }
     return sources
   }
