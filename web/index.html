@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="ga4-measurement-id" content="">
+  <meta name="color-scheme" content="light">
+  <meta name="application-name" content="맞팔 리포트">
+  <meta name="description" content="맞팔 리포트로 인스타그램 맞팔 여부를 한눈에 확인하세요. 팔로워와 팔로잉 목록은 내 브라우저에서만 비교합니다.">
+  <title>맞팔 리포트</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/compare.js"></script>
+  <script defer src="js/lists.js"></script>
+  <script defer src="js/files.js"></script>
+  <script defer src="js/analytics.js"></script>
+  <script defer src="js/report.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-4-3.4-10-1v14q5.5-2.2 10 1 4.5-3.2 10-1V5q-6-2.4-10 1v14"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M12 15V3m-5 5 5-5 5 5"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3.8 5.2v6.2c0 4.9 3 8.2 8.2 10.6 5.2-2.4 8.2-5.7 8.2-10.6V5.2Z"/><path d="m8.8 11.8 2.1 2.1 4.5-4.6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M3.5 4v6h6M4 10a8.4 8.4 0 1 1 .7 6"/></symbol>
+  <symbol id="house" viewBox="0 0 24 24"><path d="M3.5 10 12 3l8.5 7v9a2 2 0 0 1-2 2H15v-7H9v7H5.5a2 2 0 0 1-2-2Z"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 16v-4m4 4V8m4 8v-6"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path d="M3.5 6.5h17M9 6V3h6v3M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13m-8 4v6m4-6v6"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M12 3v12m-5-5 5 5 5-5"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.4" cy="6.9" r=".55"/></symbol>
+  <symbol id="person" viewBox="0 0 24 24"><circle cx="9.3" cy="7.3" r="3.7"/><path d="M2.5 20v-1.6c0-3.1 3.4-5.1 6.8-5.1 3.5 0 6.7 2.1 6.7 5.1V20m0-11h6"/></symbol>
+  <symbol id="fan" viewBox="0 0 24 24"><use href="#person"/><path d="M19 6v6"/></symbol>
+  <symbol id="mutual" viewBox="0 0 24 24"><circle cx="8.2" cy="7" r="3.5"/><path d="M2 20v-1.3c0-3.4 2.7-5.3 6.2-5.3s6.3 1.9 6.3 5.3V20M15 3.7c4.2.7 4.2 6 0 6.7m2.4 3.3C20 14.3 22 16 22 19v1"/></symbol>
+</svg>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="./index.html" aria-label="맞팔 리포트 홈"><img src="assets/logo.svg" alt="" width="40" height="36">맞팔 리포트</a>
+    <nav aria-label="이용 안내">
+      <button type="button" class="help" id="how"><svg class="icon"><use href="#book"/></svg>파일 받는 법</button>
+      <button type="button" class="example" id="demo"><svg class="icon"><use href="#play"/></svg>예시 보기</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <input type="file" id="picker" accept=".zip,.json,.html,.htm,application/zip,application/x-zip-compressed,application/json,text/html" autocomplete="off" multiple hidden>
+  <section id="start" aria-labelledby="headline">
+    <div class="hero">
+      <div class="intro">
+        <h1 id="headline" tabindex="-1">인스타그램 <em>맞팔 확인</em></h1>
+        <p>서로 팔로우하는 계정과 한쪽만 팔로우하는 계정을<br class="narrow"> 한눈에 비교해 보세요.</p>
+      </div>
+      <img class="friends" src="assets/friends.webp" width="820" height="483" alt="">
+    </div>
+    <div class="resume-box" id="recent" hidden>
+      <button type="button" id="resume" aria-describedby="expiry"><svg class="icon" aria-hidden="true"><use href="#chart"/></svg><span>분석 결과 다시 보기</span></button>
+      <span id="expiry">새로고침하거나 탭을 닫으면 결과가 사라져요.</span>
+      <button type="button" id="forget"><svg class="icon" aria-hidden="true"><use href="#trash"/></svg>결과 지우기</button>
+    </div>
+    <div class="card">
+      <div class="drop" id="drop">
+        <svg class="folder" width="112" height="90" viewBox="0 0 112 90" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="back" x1=".04" y1=".3" x2=".8" y2="1"><stop stop-color="#B9A3FF"/><stop offset="1" stop-color="#8251F4"/></linearGradient>
+            <linearGradient id="front" x1=".18" y1="0" x2=".62" y2="1"><stop stop-color="#B9A6FF"/><stop offset=".47" stop-color="#9B7AFF"/><stop offset="1" stop-color="#7751EE"/></linearGradient>
+            <linearGradient id="paper" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#EBE4FF"/></linearGradient>
+          </defs>
+          <g transform="rotate(-6 56 45)">
+            <path d="M12 20a9 9 0 0 1 9-9h18c7 0 8 9 15 9h33a9 9 0 0 1 9 9v37a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10Z" fill="url(#back)"/>
+            <rect x="32" y="25" width="54" height="48" rx="6" transform="rotate(-11 32 25)" fill="#E9E2FF" stroke="#c6b6ff"/>
+            <rect x="26" y="26" width="63" height="49" rx="6" transform="rotate(-2 26 26)" fill="url(#paper)" stroke="#ECE6FF"/>
+            <path d="M14 42c-.6-5 2.8-9 8-9h71c5.2 0 9 4 8 9l-6 28c-1 5-5 8-10 8H29c-6 0-10-3-11-9Z" fill="url(#front)" stroke="#AF93F9" stroke-width=".6"/>
+            <path d="M57 66V46m-9 9 9-9 9 9" stroke="white" stroke-width="5.3" stroke-linejoin="round" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <h2><span class="desktop-hint">인스타그램 파일을 여기에 놓아주세요</span><span class="phone-hint">인스타그램 ZIP 파일을 선택하세요</span></h2>
+        <p id="formats">인스타그램에서 다운 받은 ZIP 파일 1개를 올려주세요.</p>
+        <button type="button" id="choose" class="primary"><svg class="icon"><use href="#upload"/></svg><span>파일 선택하기</span></button>
+        <div id="feedback">
+          <div id="message" role="status" hidden></div>
+          <button type="button" class="text-button" id="clear" hidden>선택 초기화</button>
+        </div>
+      </div>
+      <div class="privacy"><svg class="icon"><use href="#shield"/></svg><span>파일은 서버에 전송되지 않고 <strong>내 기기에서만</strong> 분석돼요.</span></div>
+    </div>
+    <p class="tip">아직 파일이 없으신가요? <button type="button" class="text-button" id="learn">파일 받는 방법 보기</button></p>
+    <noscript>파일을 분석하려면 브라우저의 자바스크립트를 켜 주세요.</noscript>
+  </section>
+  <section id="results" hidden aria-labelledby="result-title">
+    <nav class="result-actions" aria-label="분석 화면 이동">
+      <button id="go-home" class="home-link" type="button" aria-label="뒤로가기, 메인 화면"><svg class="icon" aria-hidden="true"><use href="#house"/></svg>뒤로가기</button>
+      <button type="button" class="secondary" id="replace"><svg class="icon"><use href="#refresh"/></svg><span>다른 파일 선택</span></button>
+    </nav>
+    <div class="report">
+      <div><div class="result-label"><h1 id="result-title" tabindex="-1">맞팔 리포트</h1><span class="badge" id="sample">예시 데이터</span></div>
+      <p id="totals"></p></div>
+      <div class="report-buttons">
+        <button type="button" id="open-report" class="secondary" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#chart"/></svg>리포트</button>
+        <div class="organize-action">
+          <button type="button" id="organize" class="secondary" aria-label="나만 팔로우 정리하기" aria-haspopup="dialog" hidden>정리하기</button>
+          <span id="manual-count" role="status" hidden></span>
+        </div>
+      </div>
+    </div>
+    <div id="report-status"></div>
+    <details id="account-info" hidden>
+      <summary>인스타그램과 숫자가 다른가요?</summary>
+      <ul>
+        <li id="inactive-note" hidden><strong>팔로잉 수가 더 많다면</strong> 비활성화된 계정 때문일 수 있어요. 인스타그램 앱은 비활성화된 계정을 팔로워·팔로잉 수에 세지 않고, 팔로워 목록의 ‘비활성화된 계정’에 따로 모아 둬요. 내보내기 파일에서는 이 계정이 팔로잉 목록에만 남아 있어서 ‘나만 팔로우’로 표시돼요.</li>
+        <li><strong>팔로워나 팔로잉 수가 더 적다면</strong> 데이터를 내보낼 때 <strong>전체 기간</strong>을 선택했는지 확인해 주세요.</li>
+        <li>파일을 내려받은 뒤에 팔로우하거나 취소한 계정은 반영되지 않아요.</li>
+        <li id="marker-note" hidden><code>__deleted__</code> 뒤에 a부터 j까지의 영문자만 붙은 아이디는 삭제(탈퇴)된 계정으로 보고 인원수와 목록에서 제외했어요.</li>
+        <li id="organize-tip" hidden>‘나만 팔로우’에 낯선 계정이 보이면 인스타그램 앱의 ‘비활성화된 계정’에서 먼저 확인해 보세요. <strong>정리하기</strong>를 눌러 해당 계정을 분석에서 제외하거나 다시 포함할 수 있어요.</li>
+      </ul>
+    </details>
+    <div class="stats" role="group" aria-label="팔로우 관계별로 보기">
+      <button type="button" data-group="mine"><svg class="icon"><use href="#person"/></svg><span>나만 팔로우</span><b></b></button>
+      <button type="button" data-group="theirs"><svg class="icon"><use href="#fan"/></svg><span>상대만 팔로우</span><b></b></button>
+      <button type="button" data-group="mutual"><svg class="icon"><use href="#mutual"/></svg><span>맞팔</span><b></b></button>
+      <button type="button" data-group="recent"><svg class="icon"><use href="#clock"/></svg><span>최근 팔로워</span><b></b></button>
+    </div>
+    <div class="list-card">
+      <div class="tools">
+        <div><h2 id="list-title"></h2><p id="list-info"></p></div>
+        <label class="search"><svg class="icon"><use href="#search"/></svg>
+          <input id="query" type="search" placeholder="전체 아이디 검색" aria-label="전체 목록에서 아이디 검색" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </label>
+      </div>
+      <div id="recent-tools" hidden>
+        <div class="segments" role="group" aria-label="기간">
+          <button type="button" id="days-7">7일</button>
+          <button type="button" id="days-30">30일</button>
+          <button type="button" id="days-90">90일</button>
+          <button type="button" id="days-0">전체</button>
+        </div>
+        <div class="segments" role="group" aria-label="정렬">
+          <button type="button" id="order-date">최신순</button>
+          <button type="button" id="order-relation">관계순</button>
+        </div>
+      </div>
+      <p class="sr" role="status" id="announce"></p>
+      <ul id="rows" aria-labelledby="list-title"></ul>
+      <div id="empty" hidden></div>
+      <button type="button" id="more" class="text-button" hidden></button>
+    </div>
+    <p class="report-note" id="report-note"></p>
+  </section>
+</main>
+<footer class="site-footer">
+  <section id="analytics-choice" hidden aria-labelledby="analytics-title">
+    <div>
+      <h2 id="analytics-title">이용 통계에 참여할까요?</h2>
+      <p>동의하면 Google 애널리틱스가 쿠키를 사용해 방문, 파일 안내 열람, 분석 성공·실패를 집계해요. 파일 내용과 인스타그램 아이디는 보내지 않아요.</p>
+      <p>거절해도 모든 기능을 쓸 수 있어요. 하단에서 언제든 설정을 바꿀 수 있어요. <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener noreferrer">Google의 데이터 사용 방식</a></p>
+    </div>
+    <div class="analytics-actions">
+      <button type="button" id="analytics-deny" class="secondary">거절</button>
+      <button type="button" id="analytics-allow" class="secondary">동의</button>
+    </div>
+  </section>
+  <p>맞팔 리포트는 Meta 및 Instagram과 제휴 없이 독립적으로 운영되는 비공식 서비스입니다.</p>
+  <button type="button" id="analytics-settings" class="text-button" aria-controls="analytics-choice" hidden>이용 통계 설정</button>
+</footer>
+<dialog id="organizer" aria-labelledby="organize-title" aria-describedby="organize-intro">
+  <div class="dialog-top">
+    <h2 id="organize-title">나만 팔로우 정리</h2>
+    <button type="button" class="dialog-close" id="organize-cancel" aria-label="변경 취소" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <p id="organize-intro">분석에서 제외할 계정을 선택하세요. 체크를 풀면 다시 포함돼요. 인스타그램의 팔로우 관계는 그대로예요.</p>
+  <label class="search"><svg class="icon" aria-hidden="true"><use href="#search"/></svg>
+    <input id="organize-search" type="search" placeholder="아이디 검색" aria-label="나만 팔로우에서 아이디 검색" autocomplete="off" autocapitalize="off" spellcheck="false">
+  </label>
+  <div class="organize-selection">
+    <strong id="organize-selected"></strong>
+    <button type="button" class="text-button" id="organize-clear">전체 해제</button>
+  </div>
+  <div id="organize-list">
+    <ul id="organize-rows" aria-label="분석에서 제외할 계정"></ul>
+    <p id="organize-empty" role="status" hidden>일치하는 아이디가 없어요.</p>
+    <button type="button" class="text-button" id="organize-more" hidden>더 보기</button>
+  </div>
+  <div class="organize-footer">
+    <p id="organize-preview" role="status"></p>
+    <button type="button" class="primary" id="organize-apply">적용하기</button>
+  </div>
+</dialog>
+<dialog id="count-check" aria-labelledby="check-title" aria-describedby="check-intro check-totals check-excluded check-note">
+  <div class="dialog-top">
+    <h2 id="check-title">인원수를 확인해 주세요</h2>
+    <button type="button" class="dialog-close" id="check-close" aria-label="인원수 확인 취소"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <p id="check-intro">아래 인원수가 인스타그램 프로필과 비슷한가요?</p>
+  <dl id="check-totals">
+    <div><dt>팔로워</dt><dd id="check-followers"></dd></div>
+    <div><dt>팔로잉</dt><dd id="check-following"></dd></div>
+  </dl>
+  <p id="check-excluded" hidden></p>
+  <p id="check-note">팔로잉 수가 인스타그램보다 많다면 비활성화된 계정 때문일 수 있어요. 팔로워나 팔로잉 수가 적다면 내보내기 기간을 확인해 주세요.</p>
+  <div class="check-actions">
+    <button type="button" class="secondary" id="check-help"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>전체 기간으로 받는 법</button>
+    <button type="button" class="primary" id="check-proceed">분석 결과 보기</button>
+  </div>
+</dialog>
+<dialog id="erase" aria-labelledby="erase-title" aria-describedby="erase-note">
+  <h2 id="erase-title">분석 결과를 지울까요?</h2>
+  <p id="erase-note">이 탭에서 결과가 사라져요. 다시 보려면 파일을 선택해야 해요.</p>
+  <div class="erase-actions">
+    <button type="button" class="secondary" id="cancel-erase" autofocus>취소</button>
+    <button type="button" class="secondary" id="confirm-erase">결과 지우기</button>
+  </div>
+</dialog>
+<dialog id="report" aria-labelledby="report-title" aria-describedby="report-basis">
+  <div class="report-body">
+  <div class="dialog-top">
+    <h2 id="report-title">내 팔로우 리포트</h2>
+    <button type="button" class="dialog-close" id="report-close" aria-label="리포트 닫기"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <p id="report-basis"></p>
+  <section class="report-ratio" aria-labelledby="report-ratio-label">
+    <p id="report-ratio-label">내가 팔로우한 사람 중</p>
+    <p class="ratio"><b id="report-ratio"></b><span id="report-ratio-text">가 나를 맞팔해요</span></p>
+    <div class="ratio-bar" id="report-bar" aria-hidden="true"><span class="mutual" id="report-bar-mutual"></span><span class="mine" id="report-bar-mine"></span></div>
+    <p class="ratio-legend"><span class="mutual" id="report-mutual"></span><span class="mine" id="report-mine"></span></p>
+  </section>
+  <dl class="report-tiles">
+    <div><dt>팔로워</dt><dd id="report-followers"></dd></div>
+    <div><dt>팔로잉</dt><dd id="report-following"></dd></div>
+    <div><dt>최근 팔로워</dt><dd><span id="report-recent"></span><small id="report-recent-days">30일</small></dd></div>
+  </dl>
+  <section id="report-months-box" aria-labelledby="report-months-title">
+    <h3 id="report-months-title">월별 새 팔로워</h3>
+    <ul id="report-months" class="months"></ul>
+  </section>
+  <p id="report-nodate" hidden>팔로우한 날짜는 JSON 형식 파일에만 들어 있어요. JSON으로 내보내면 최근 30일 새 팔로워와 월별 그래프도 볼 수 있어요.</p>
+  </div>
+  <!-- 내용이 길어도 저장 버튼은 창 아래에 고정한다. 휴대폰에서 버튼이 화면 밖에 있으면 기능을 모르고 지나친다. -->
+  <div class="report-footer">
+    <button type="button" class="primary" id="report-save"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>이미지로 저장</button>
+    <p class="report-privacy">저장되는 이미지에는 숫자만 담기고 다른 사람의 아이디는 담기지 않아요.</p>
+  </div>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="dialog-top">
+    <h2 id="guide-title">인스타그램 파일 받는 법</h2>
+    <button type="button" class="dialog-close" id="dismiss" aria-label="닫기"><svg class="icon"><use href="#close"/></svg></button>
+  </div>
+  <ol>
+    <li><h3>인스타그램에서 계정 설정 열기</h3><p>프로필 오른쪽 위 메뉴에서 <b>계정 센터</b> 또는 <b>Meta 계정</b>을 열고 <b>내 정보 및 권한</b>을 선택하세요.</p></li>
+    <li><h3>기기로 내보내기 선택하기</h3><p><b>내 정보 내보내기</b>에서 <b>내보내기 만들기</b>를 누르고 분석할 인스타그램 계정을 선택하세요. 저장 위치는 <b>기기</b>로 지정하세요.</p></li>
+    <li><h3>팔로워 및 팔로잉만 선택하기</h3><p>정보 맞춤 설정에서 <b>팔로워 및 팔로잉</b>만 선택하세요. 기간은 <mark class="key">전체 기간</mark>, 형식은 <mark class="key">JSON</mark>으로 설정한 뒤 내보내기를 시작하세요. HTML도 분석할 수 있지만, 최근 팔로워는 JSON에서만 볼 수 있어요.</p></li>
+    <li><h3>준비 완료 메일을 받고 ZIP 파일 선택하기</h3><p>보통 <b>10~15분</b> 뒤에 Meta에서 “정보를 다운로드할 수 있습니다” 메일이 와요. <b>내 정보 내보내기</b> 페이지에서 ZIP 파일을 내려받아 <b>압축을 풀지 않고</b> 이 페이지에 그대로 넣어 주세요. 파일은 메일을 받은 뒤 <b>4일 동안만</b> 내려받을 수 있어요.</p></li>
+  </ol>
+  <div class="guide-end"><a href="https://help.instagram.com/181231772500920" target="_blank" rel="noopener noreferrer">인스타그램 도움말</a><button type="button" class="primary" id="done">확인</button></div>
+</dialog>
+</body>
+</html>
