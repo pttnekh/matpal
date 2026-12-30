@@ -120,6 +120,7 @@
 
   function save() {
     if (!current) return
+    if (!current.sample) matpal.track?.('report_save')
     if (current.blob) return send(current.blob)
     draw(current).toBlob(blob => { if (blob) send(blob) }, 'image/png')
   }

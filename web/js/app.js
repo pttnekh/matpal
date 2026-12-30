@@ -291,12 +291,17 @@
     else showHome()
   })
 
-  demo.onclick = () => openResult(resultView(example,true))
+  demo.onclick = () => {
+    openResult(resultView(example,true))
+    matpal.track?.('demo_open')
+  }
   // 리포트는 결과 화면과 같은 숫자를 쓴다. 정리하기로 제외한 계정도 똑같이 빠진다.
   byId('open-report').onclick = () => {
     if (!active || busy) return
     const {data, omitted, sample} = active
     matpal.openReport(matpal.summary(data, data.followedAt, data.exportedAt, omitted), sample)
+    // 예시 리포트는 실제 이용과 섞이지 않게 집계하지 않는다.
+    if (!sample) matpal.track?.('report_open')
   }
   byId('go-home').onclick = goHome
   document.querySelector('.brand').onclick = event => {
